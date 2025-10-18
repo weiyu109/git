@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>随意的代码示例</title>
+    <style>
+        :root{--bg:#004fce;--card:#0b2236;--accent:#2dd4bf}
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#e6eef6;background:linear-gradient(160deg,#071024 0%,#08162a 50%, #071022 100%)}
+        .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+        .card{width:100%;max-width:760px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+        h1{margin:0 0 8px;font-size:20px;letter-spacing:0.2px}
+        p.lead{margin:0 0 18px;color:#bcd6e6}
+        .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+        button{background:var(--card);border:1px solid rgba(255,255,255,0.04);color:var(--accent);padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+        button.secondary{background:transparent;color:#99cbdc;border:1px dashed rgba(255,255,255,0.03)}
+        .output{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.03));padding:18px;border-radius:10px;color:#d9f7ef;min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+        pre{background:rgba(0,0,0,0.12);padding:14px;border-radius:8px;color:#e6f7ff;white-space:pre-wrap;word-break:break-word;max-width:100%;overflow:auto}
+        .meta{font-size:12px;color:#9fcadf}
+        .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);color:#bdeedd;font-weight:700}
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card" role="main">
+            <h1>随意代码生成器</h1>
+            <p class="lead">点击下面按钮生成一段随意的代码片段、配色或小组件示例。</p>
+
+            <div class="controls" aria-hidden="false">
+                <button id="btnCode">生成 HTML 片段</button>
+                <button id="btnStyle" class="secondary">生成 CSS 配色</button>
+                <button id="btnEmoji">生成 Emoji 想法</button>
+                <button id="btnClear" class="secondary">清除</button>
+            </div>
+
+            <div class="output" id="output" aria-live="polite">
+                <div class="meta">准备就绪 — 点击按钮开始</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 随意的代码/内容集合
+        const htmlSnippets = [
+`<button class="fancy">点击我</button>`,
+`<section class="profile">
+    <img src="https://via.placeholder.com/80" alt="头像" />
+    <h3>用户名</h3>
+    <p>一句随意的个人简介。</p>
+</section>`,
+`<ul class="todo">
+    <li>学习新知识</li>
+    <li>喝杯咖啡 ☕</li>
+    <li>写点代码</li>
+</ul>`
+        ];
+
+        const cssPalettes = [
+`/* 柔和海洋 */
+:root { --bg:#071f2f; --accent:#2dd4bf; --muted:#8bd3cf; }`,
+
+`/* 日落 */ 
+:root { --bg:#2b0b3a; --accent:#ff6b6b; --muted:#f7c59f; }`,
+
+`/* 未来感 */ 
+:root { --bg:#020617; --accent:#7c5cff; --muted:#4dd0e1; }`
+        ];
+
+        const emojis = [
+            "✨ 随机创意：微交互 + 渐变配色",
+            "🧩 小想法：可折叠卡片组件",
+            "🎯 目标：用 CSS 变量实现主题切换",
+            "🛠️ 工具：尝试用 Grid 做响应式布局"
+        ];
+
+        const out = document.getElementById('output');
+        const btnCode = document.getElementById('btnCode');
+        const btnStyle = document.getElementById('btnStyle');
+        const btnEmoji = document.getElementById('btnEmoji');
+        const btnClear = document.getElementById('btnClear');
+
+        function show(content, isPre = true) {
+            out.innerHTML = '';
+            if (isPre) {
+                const pre = document.createElement('pre');
+                pre.textContent = content;
+                out.appendChild(pre);
+                const badge = document.createElement('div');
+                badge.className = 'meta';
+                badge.textContent = '复制并粘贴到你的文件中进行尝试';
+                out.appendChild(badge);
+            } else {
+                const div = document.createElement('div');
+                div.className = 'meta';
+                div.textContent = content;
+                out.appendChild(div);
+            }
+        }
+
+        function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+        btnCode.addEventListener('click', () => show(rand(htmlSnippets)));
+        btnStyle.addEventListener('click', () => show(rand(cssPalettes)));
+        btnEmoji.addEventListener('click', () => show(rand(emojis), false));
+        btnClear.addEventListener('click', () => {
+            out.innerHTML = '<div class="meta">已清除 — 点击按钮生成新内容</div>';
+        });
+
+        // 小提示：双击输出区域可快速复制内容（如浏览器支持）
+        out.addEventListener('dblclick', () => {
+            const text = out.innerText || out.textContent;
+            navigator.clipboard?.writeText(text).then(() => {
+                out.querySelector('.meta')?.textContent = '已复制到剪贴板';
+            }).catch(()=>{});
+        });
+    </script>
+</body>
+</html>
